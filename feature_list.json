@@ -1,7 +1,7 @@
 {
   "project": "metas-2027-bot",
   "version": "1.0.0",
-  "activeFeature": "F05",
+  "activeFeature": "F06",
   "rules": {
     "singleActiveFeature": true,
     "requireEvidenceToComplete": true,
@@ -144,7 +144,7 @@
       "phase": "Fase 3 — Integración Telegram",
       "name": "TelegramModule con grammy, Long Polling, middleware, teclados y formatter",
       "description": "Encapsular grammy en modules/telegram/infrastructure con ciclo de vida NestJS, filtro estricto TELEGRAM_CHAT_ID, keyboards <= 64 bytes y formatter HTML.",
-      "status": "pending",
+      "status": "done",
       "dependencies": ["R01"],
       "skills": ["software-architecture", "nestjs-best-practices", "nestjs", "telegram-bot-grammy", "typescript-best-practices"],
       "files": [
@@ -163,7 +163,7 @@
         "dashboard-html.formatter.ts renderiza el bloque <pre> HTML alineado y el helper de edición ignora 'message is not modified'."
       ],
       "verification": ["npm run lint", "npm run build", "npm test"],
-      "evidence": null
+      "evidence": "npm run lint; npm run build; npm test -> PASS (oxlint: 0 warnings and 0 errors on 56 files; nest build: exit 0; vitest run: 10 test files passed, 39 tests passed including checkin.keyboard.spec.ts and chat-auth.middleware.spec.ts)"
     },
     {
       "id": "F06",

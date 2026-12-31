@@ -1,30 +1,29 @@
 # Session Handoff — Metas 2027 Bot
 
 **Last Updated:** 2026-12-31  
-**Active Feature:** `F05` (`feature_list.json`)
+**Active Feature:** `F06` (`feature_list.json`)
 
 ## Current Objective
 
-Implementar **`F05` — `TelegramModule` con `grammy`, Long Polling, middleware y teclados** bajo la estructura hexagonal de `AGENTS.md`:
+Implementar **`F06` — Handlers delgados de comandos, callbacks y notas (ForceReply + texto libre)**:
 
-1. Crear `src/modules/telegram/telegram.module.ts`.
-2. Crear `src/modules/telegram/infrastructure/telegram-bot.service.ts` (`onModuleInit` / `onModuleDestroy`, Long Polling, helper para editar mensajes fijados ignorando `'message is not modified'`).
-3. Crear `src/modules/telegram/infrastructure/middlewares/chat-auth.middleware.ts` (`String(ctx.chat?.id) === TELEGRAM_CHAT_ID`, descarta silenciosamente otros chats).
-4. Crear `src/modules/telegram/infrastructure/keyboards/checkin.keyboard.ts` (`t:YYYY-MM-DD:<slug>` y `n:YYYY-MM-DD`, <= 64 bytes) y `checkin.keyboard.spec.ts`.
-5. Crear `src/modules/telegram/infrastructure/formatters/dashboard-html.formatter.ts` (mover formateo HTML `<pre>` desde `weekly-dashboard.calculator.ts` si corresponde).
+1. Crear `src/modules/telegram/infrastructure/handlers/commands.handler.ts` (`/start` idempotente con 2 fijados, `/meta [texto]`, `/hoy`, `/ayer`, `/resumen`).
+2. Crear `src/modules/telegram/infrastructure/handlers/callbacks.handler.ts` (`t:<date>:<slug>` y `n:<date>` con `ForceReply`).
+3. Crear `src/modules/telegram/infrastructure/handlers/messages.handler.ts` (reply a `ForceReply` con fecha embebida + texto libre a hoy con append `\n`).
+4. Crear `src/modules/telegram/infrastructure/handlers/callbacks.handler.spec.ts` con Vitest.
+5. Registrar los handlers en `src/modules/telegram/telegram.module.ts`.
 
 ## Files
 
 - `AGENTS.md`
 - `feature_list.json`
 - `progress.md`
-- `src/config/` (`env.validation.ts`, `typeorm.config.ts`)
-- `src/shared/` (`errors/domain.error.ts`, `time/asuncion-clock.ts`)
-- `src/modules/journaling/` (`domain/`, `application/use-cases/`, `infrastructure/persistence/`, `journaling.module.ts`)
+- `src/modules/telegram/` (`telegram.module.ts`, `domain/errors/`, `infrastructure/telegram-bot.service.ts`, `infrastructure/middlewares/`, `infrastructure/keyboards/`, `infrastructure/formatters/`)
+- `src/modules/journaling/` (`application/use-cases/`)
 
 ## Blockers
 
-- Ninguno para implementar y testear `F05`. (Pendiente `.env` con `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y PostgreSQL 14.19 para probar contra servicios reales y correr migración + seed: `npx typeorm migration:run -d dist/config/typeorm.config.js` y `node dist/modules/journaling/infrastructure/persistence/seeds/seed-habits.js`.)
+- Ninguno para implementar y testear `F06`. (Pendiente `.env` con `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y PostgreSQL 14.19 para probar contra servicios reales.)
 
 ## Recommended Next Step
 

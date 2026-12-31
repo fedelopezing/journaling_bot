@@ -6,9 +6,9 @@
 
 - Especificación cerrada (`docs/PRDs/prd---metas-2027-bot-telegram.md` v1.1 y `docs/PRDs/plan-tecnico.md`).
 - Skills del stack y roles instaladas en `.agents/skills/` (14 en total).
-- Completadas `F01`, `F02`, `F03`, `F04` (en estructura inicial plana).
+- Completadas `F01`, `F02`, `F03`, `F04`, `R01`, `F05`.
 - `AGENTS.md`, `feature_list.json`, `docs/pipeline-desarrollo.md` y `session-handoff.md` actualizados a **Arquitectura Hexagonal Pragmática**.
-- Feature activa: `R01` (`pending`) — refactorizar `F01`–`F04` a la nueva estructura hexagonal antes de iniciar `F05`.
+- Feature activa: `F06` (`pending`).
 
 ## 2026-12-31 — Inicialización de Skills y Harness
 
@@ -75,3 +75,19 @@
 
 ### Next Step
 - Iniciar **`F05`** bajo `src/modules/telegram/`.
+
+## 2026-12-31 — F05: TelegramModule con grammy, Long Polling, middleware, teclados y formatter
+
+### What Changed
+- Creado `src/modules/telegram/domain/errors/invalid-callback-data.error.ts` extendiendo `DomainError`.
+- Creado `src/modules/telegram/infrastructure/middlewares/chat-auth.middleware.ts` (`String(ctx.chat?.id) === TELEGRAM_CHAT_ID`, descarta silenciosamente otros chats) + `chat-auth.middleware.spec.ts` (3 tests).
+- Creado `src/modules/telegram/infrastructure/keyboards/checkin.keyboard.ts` (`buildToggleCallbackData`, `buildNoteCallbackData`, `parseCallbackData` con discriminated union y validación `<= 64` bytes, `buildCheckinKeyboard`) + `checkin.keyboard.spec.ts` (5 tests).
+- Creado `src/modules/telegram/infrastructure/formatters/dashboard-html.formatter.ts` (`formatDashboardHtml` con `<pre>` alineado y `escapeTelegramHtml`).
+- Creado `src/modules/telegram/infrastructure/telegram-bot.service.ts` (`onModuleInit` / `onModuleDestroy` con Long Polling no bloqueante, middleware auth registrado primero, `isMessageNotModifiedError` y `editMessageTextSafe`).
+- Creado `src/modules/telegram/telegram.module.ts` importando `JournalingModule` y exportando `TelegramBotService`.
+
+### Verification Evidence
+- `npm run lint; npm run build; npm test` → **PASS** (`oxlint --type-aware`: 0 warnings, 0 errors en 56 archivos; `nest build`: exit 0; `vitest run`: 10 test files passed, 39 tests passed).
+
+### Next Step
+- Iniciar **`F06`**: implementar handlers delgados en `src/modules/telegram/infrastructure/handlers/` (`commands.handler.ts`, `callbacks.handler.ts`, `messages.handler.ts` y `callbacks.handler.spec.ts`).
