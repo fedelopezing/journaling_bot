@@ -6,9 +6,9 @@
 
 - Especificación cerrada (`docs/PRDs/prd---metas-2027-bot-telegram.md` v1.1 y `docs/PRDs/plan-tecnico.md`).
 - Skills del stack y roles instaladas en `.agents/skills/` (14 en total).
-- Completadas `F01`, `F02`, `F03`, `F04`, `R01`, `F05`.
+- Completadas `F01`, `F02`, `F03`, `F04`, `R01`, `F05`, `F06`.
 - `AGENTS.md`, `feature_list.json`, `docs/pipeline-desarrollo.md` y `session-handoff.md` actualizados a **Arquitectura Hexagonal Pragmática**.
-- Feature activa: `F06` (`pending`).
+- Feature activa: `F07` (`pending`).
 
 ## 2026-12-31 — Inicialización de Skills y Harness
 
@@ -91,3 +91,18 @@
 
 ### Next Step
 - Iniciar **`F06`**: implementar handlers delgados en `src/modules/telegram/infrastructure/handlers/` (`commands.handler.ts`, `callbacks.handler.ts`, `messages.handler.ts` y `callbacks.handler.spec.ts`).
+
+## 2026-12-31 — F06: Handlers delgados de comandos, callbacks y notas
+
+### What Changed
+- Creado `src/modules/telegram/infrastructure/handlers/commands.handler.ts` (`/start` idempotente con 2 fijados y recreación si fueron borrados, `/meta [texto]` multilínea, `/hoy`, `/ayer` y `/resumen` con últimas 5 notas).
+- Creado `src/modules/telegram/infrastructure/handlers/callbacks.handler.ts` (`t:<date>:<slug>` con toggle, `answerCallbackQuery`, edición de teclado y actualización condicional del fijado 2 solo si la fecha es de la semana actual; `n:<date>` con `ForceReply`).
+- Creado `src/modules/telegram/infrastructure/handlers/messages.handler.ts` (reply a `ForceReply` extrayendo la fecha embebida + texto libre a hoy con append `\n`, ignorando comandos `/` y notas vacías).
+- Registrados los 3 handlers en `src/modules/telegram/telegram.module.ts`.
+- Creado `src/modules/telegram/infrastructure/handlers/callbacks.handler.spec.ts` (4 tests con Vitest).
+
+### Verification Evidence
+- `npm run lint; npm run build; npm test` → **PASS** (`oxlint --type-aware`: 0 warnings, 0 errors en 60 archivos; `nest build`: exit 0; `vitest run`: 11 test files passed, 43 tests passed).
+
+### Next Step
+- Iniciar **`F07`**: implementar `SchedulerModule` y `JournalingCron` en `src/modules/scheduler/` (`30 21 * * *` diario y `0 8 * * 1` lunes en `America/Asuncion`).

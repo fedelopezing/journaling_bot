@@ -1,29 +1,29 @@
 # Session Handoff — Metas 2027 Bot
 
 **Last Updated:** 2026-12-31  
-**Active Feature:** `F06` (`feature_list.json`)
+**Active Feature:** `F07` (`feature_list.json`)
 
 ## Current Objective
 
-Implementar **`F06` — Handlers delgados de comandos, callbacks y notas (ForceReply + texto libre)**:
+Implementar **`F07` — Scheduler diario 21:30 y cierre semanal lunes 08:00 (`America/Asuncion`)**:
 
-1. Crear `src/modules/telegram/infrastructure/handlers/commands.handler.ts` (`/start` idempotente con 2 fijados, `/meta [texto]`, `/hoy`, `/ayer`, `/resumen`).
-2. Crear `src/modules/telegram/infrastructure/handlers/callbacks.handler.ts` (`t:<date>:<slug>` y `n:<date>` con `ForceReply`).
-3. Crear `src/modules/telegram/infrastructure/handlers/messages.handler.ts` (reply a `ForceReply` con fecha embebida + texto libre a hoy con append `\n`).
-4. Crear `src/modules/telegram/infrastructure/handlers/callbacks.handler.spec.ts` con Vitest.
-5. Registrar los handlers en `src/modules/telegram/telegram.module.ts`.
+1. Crear `src/modules/scheduler/scheduler.module.ts`.
+2. Crear `src/modules/scheduler/infrastructure/journaling.cron.ts`:
+   - `@Cron('30 21 * * *', { timeZone: 'America/Asuncion' })` → envía check-in del día actual.
+   - `@Cron('0 8 * * 1', { timeZone: 'America/Asuncion' })` → publica cierre de la semana anterior (`%` final + grilla + notas), incrementa `current_week` (avisando fin de ciclo en semana 12) y limpia Mensaje Fijado 2.
+3. Crear `src/modules/scheduler/infrastructure/journaling.cron.spec.ts` con Vitest.
 
 ## Files
 
 - `AGENTS.md`
 - `feature_list.json`
 - `progress.md`
-- `src/modules/telegram/` (`telegram.module.ts`, `domain/errors/`, `infrastructure/telegram-bot.service.ts`, `infrastructure/middlewares/`, `infrastructure/keyboards/`, `infrastructure/formatters/`)
+- `src/modules/telegram/` (`telegram.module.ts`, `infrastructure/handlers/`, `infrastructure/telegram-bot.service.ts`)
 - `src/modules/journaling/` (`application/use-cases/`)
 
 ## Blockers
 
-- Ninguno para implementar y testear `F06`. (Pendiente `.env` con `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y PostgreSQL 14.19 para probar contra servicios reales.)
+- Ninguno para implementar y testear `F07`. (Pendiente `.env` con `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y PostgreSQL 14.19 para probar contra servicios reales.)
 
 ## Recommended Next Step
 
