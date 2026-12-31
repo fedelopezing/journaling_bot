@@ -86,7 +86,9 @@ export class TelegramBotService implements OnModuleInit, OnModuleDestroy {
       return true;
     } catch (error) {
       if (isMessageNotModifiedError(error)) {
-        this.logger.debug(`Skipped edit for message ${messageId}: not modified`);
+        this.logger.debug(
+          `Skipped edit for message ${messageId}: not modified`,
+        );
         return false;
       }
       throw error;

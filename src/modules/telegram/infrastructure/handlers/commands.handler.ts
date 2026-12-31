@@ -127,9 +127,12 @@ export class CommandsHandler implements OnModuleInit {
             )
             .join('\n');
 
-    await ctx.reply(`${dashboardHtml}\n\n📝 <b>Últimas notas</b>\n${notesBlock}`, {
-      parse_mode: 'HTML',
-    });
+    await ctx.reply(
+      `${dashboardHtml}\n\n📝 <b>Últimas notas</b>\n${notesBlock}`,
+      {
+        parse_mode: 'HTML',
+      },
+    );
   }
 
   private async upsertPinnedMessage(

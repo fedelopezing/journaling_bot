@@ -41,7 +41,10 @@ describe('CallbacksHandler', () => {
   });
 
   it('toggles habit, edits keyboard, and updates pinned dashboard when date is in current week', async () => {
-    toggleHabit.execute.mockResolvedValue({ habit: habits[0], completed: true });
+    toggleHabit.execute.mockResolvedValue({
+      habit: habits[0],
+      completed: true,
+    });
     listActiveHabits.execute.mockResolvedValue(habits);
     getCompletedHabitIds.execute.mockResolvedValue(new Set([1]));
     getBotState.getNumber.mockResolvedValue(99);
