@@ -1,7 +1,7 @@
 {
   "project": "metas-2027-bot",
   "version": "1.0.0",
-  "activeFeature": "F05",
+  "activeFeature": null,
   "rules": {
     "singleActiveFeature": true,
     "requireEvidenceToComplete": true,
@@ -144,7 +144,7 @@
       "phase": "Fase 3 — Integración Telegram",
       "name": "TelegramModule con grammy, Long Polling, middleware, teclados y formatter",
       "description": "Encapsular grammy en modules/telegram/infrastructure con ciclo de vida NestJS, filtro estricto TELEGRAM_CHAT_ID, keyboards <= 64 bytes y formatter HTML.",
-      "status": "pending",
+      "status": "done",
       "dependencies": ["R01"],
       "skills": ["software-architecture", "nestjs-best-practices", "nestjs", "telegram-bot-grammy", "typescript-best-practices"],
       "files": [
@@ -163,14 +163,14 @@
         "dashboard-html.formatter.ts renderiza el bloque <pre> HTML alineado y el helper de edición ignora 'message is not modified'."
       ],
       "verification": ["npm run lint", "npm run build", "npm test"],
-      "evidence": null
+      "evidence": "npm run lint; npm run build; npm test -> PASS (oxlint: 0 warnings and 0 errors on 56 files; nest build: exit 0; vitest run: 10 test files passed, 39 tests passed including checkin.keyboard.spec.ts and chat-auth.middleware.spec.ts)"
     },
     {
       "id": "F06",
       "phase": "Fase 3 — Integración Telegram",
       "name": "Handlers delgados de comandos, callbacks y notas (ForceReply + texto libre)",
       "description": "Conectar handlers delgados en modules/telegram/infrastructure/handlers que deleguen toda la lógica a los use-cases de journaling.",
-      "status": "pending",
+      "status": "done",
       "dependencies": ["F05"],
       "skills": ["nestjs-best-practices", "telegram-bot-grammy", "vitest"],
       "files": [
@@ -187,14 +187,14 @@
         "Tap en n:<date> envía ForceReply con fecha; texto libre sin comando se guarda en la fecha actual con append (\\n)."
       ],
       "verification": ["npm run lint", "npm run build", "npm test"],
-      "evidence": null
+      "evidence": "npm run lint; npm run build; npm test -> PASS (oxlint: 0 warnings and 0 errors on 60 files; nest build: exit 0; vitest run: 11 test files passed, 43 tests passed including callbacks.handler.spec.ts)"
     },
     {
       "id": "F07",
       "phase": "Fase 4 — Crons y Despliegue",
       "name": "Scheduler diario 21:30 y cierre semanal lunes 08:00 (America/Asuncion)",
       "description": "Implementar adaptador driving de crons en modules/scheduler/infrastructure con timeZone explícito America/Asuncion.",
-      "status": "pending",
+      "status": "done",
       "dependencies": ["F06"],
       "skills": ["nestjs-best-practices", "nestjs", "vitest"],
       "files": [
@@ -207,14 +207,14 @@
         "Cron lunes '0 8 * * 1' con timeZone 'America/Asuncion' publica cierre de semana anterior (% final + grilla + notas), incrementa current_week (avisando fin de ciclo en semana 12) y limpia Mensaje Fijado 2."
       ],
       "verification": ["npm run lint", "npm run build", "npm test"],
-      "evidence": null
+      "evidence": "npm run lint; npm run build; npm test -> PASS (oxlint: 0 warnings and 0 errors on 63 files; nest build: exit 0; vitest run: 12 test files passed, 46 tests passed including journaling.cron.spec.ts)"
     },
     {
       "id": "F08",
       "phase": "Fase 4 — Crons y Despliegue",
       "name": "Configuración PM2, módulo /health mínimo y verificación final",
       "description": "Preparar despliegue en Linode VPS con PM2 en instancia única (fork), endpoint /health opcional y validar suite completa.",
-      "status": "pending",
+      "status": "done",
       "dependencies": ["F07"],
       "skills": ["nestjs-production", "nestjs-testing"],
       "files": [
@@ -230,7 +230,7 @@
         "Validación de build, lint, tests unitarios y e2e pasan sin errores."
       ],
       "verification": ["npm run lint", "npm run build", "npm test", "npm run test:e2e"],
-      "evidence": null
+      "evidence": "npm run lint; npm run typecheck; npm run build; npm test; npm run test:e2e -> PASS (oxlint: 0 warnings and 0 errors on 65 files; tsc: exit 0; nest build: exit 0; vitest: 12 files / 46 tests passed; e2e: 1 file / 1 test passed)"
     }
   ]
 }

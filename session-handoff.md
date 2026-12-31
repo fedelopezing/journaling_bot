@@ -1,42 +1,48 @@
 # Session Handoff — Metas 2027 Bot
 
 **Last Updated:** 2026-12-31  
-**Active Feature:** `F05` (`feature_list.json`)
+**Active Feature:** `null` — **MVP v1.0.0 completo (`F01`–`F08` + `R01` done)**
 
 ## Current Objective
 
-Implementar **`F05` — `TelegramModule` con `grammy`, Long Polling, middleware y teclados** bajo la estructura hexagonal de `AGENTS.md`:
+El código del MVP v1.0.0 está implementado y verificado en verde. El próximo paso es el **despliegue y prueba real en el Linode VPS**:
 
-1. Crear `src/modules/telegram/telegram.module.ts`.
-2. Crear `src/modules/telegram/infrastructure/telegram-bot.service.ts` (`onModuleInit` / `onModuleDestroy`, Long Polling, helper para editar mensajes fijados ignorando `'message is not modified'`).
-3. Crear `src/modules/telegram/infrastructure/middlewares/chat-auth.middleware.ts` (`String(ctx.chat?.id) === TELEGRAM_CHAT_ID`, descarta silenciosamente otros chats).
-4. Crear `src/modules/telegram/infrastructure/keyboards/checkin.keyboard.ts` (`t:YYYY-MM-DD:<slug>` y `n:YYYY-MM-DD`, <= 64 bytes) y `checkin.keyboard.spec.ts`.
-5. Crear `src/modules/telegram/infrastructure/formatters/dashboard-html.formatter.ts` (mover formateo HTML `<pre>` desde `weekly-dashboard.calculator.ts` si corresponde).
+1. Copiar `.env.example` → `.env` con `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y credenciales reales de PostgreSQL 14.19.
+2. Compilar y ejecutar migración inicial + seed idempotente:
+   ```bash
+   npm ci && npm run build
+   node --env-file=.env ./node_modules/typeorm/cli.js migration:run -d dist/config/typeorm.config.js
+   node --env-file=.env dist/modules/journaling/infrastructure/persistence/seeds/seed-habits.js
+   ```
+3. Levantar en instancia única (fork):
+   ```bash
+   pm2 start ecosystem.config.js && pm2 save
+   pm2 logs metas-2027-bot
+   ```
+4. Verificar `GET /health` y probar en Telegram: `/start`, `/meta`, `/hoy`, `/ayer`, toggle de hábito, nota libre, nota por `ForceReply` y `/resumen`.
+5. Confirmar en logs que no hay `409 Conflict` ni errores de timezone.
 
 ## Files
 
-- `AGENTS.md`
-- `feature_list.json`
-- `progress.md`
-- `src/config/` (`env.validation.ts`, `typeorm.config.ts`)
-- `src/shared/` (`errors/domain.error.ts`, `time/asuncion-clock.ts`)
-- `src/modules/journaling/` (`domain/`, `application/use-cases/`, `infrastructure/persistence/`, `journaling.module.ts`)
+- `ecosystem.config.js`
+- `src/app.module.ts`
+- `src/main.ts`
+- `src/modules/health/`
+- `src/modules/journaling/`
+- `src/modules/telegram/`
+- `src/modules/scheduler/`
+- `test/app.e2e-spec.ts`
 
 ## Blockers
 
-- Ninguno para implementar y testear `F05`. (Pendiente `.env` con `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y PostgreSQL 14.19 para probar contra servicios reales y correr migración + seed: `npx typeorm migration:run -d dist/config/typeorm.config.js` y `node dist/modules/journaling/infrastructure/persistence/seeds/seed-habits.js`.)
-
-## Recommended Next Step
-
-Iniciar la próxima sesión ejecutando:
-> *"Leé `feature_list.json`, `progress.md` y `session-handoff.md`. Aplicá las skills listadas en la feature activa e implementá únicamente esa feature. Al terminar corré el gate y actualizá el harness."*
+- Ninguno de código. Solo faltan credenciales reales en `.env` (PostgreSQL 14.19 y Telegram BotFather) para deploy y QA manual.
 
 ## Verification Commands
 
 ```bash
 # Git Bash / Linux / Linode VPS
-./init.sh
+./init.sh --with-e2e
 
 # Windows PowerShell
-npm run lint; npm run build; npm test
+npm run lint; npm run typecheck; npm run build; npm test; npm run test:e2e
 ```

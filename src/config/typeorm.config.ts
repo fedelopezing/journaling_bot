@@ -67,4 +67,3 @@ const readCliEnv = (): DatabaseEnvConfig => {
 };
 
 export const AppDataSource = new DataSource(buildTypeOrmOptions(readCliEnv()));
-export default AppDataSource;
