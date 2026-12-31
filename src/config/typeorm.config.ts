@@ -23,8 +23,30 @@ export const buildTypeOrmOptions = (
   password: env.DATABASE_PASSWORD,
   synchronize: false,
   logging: env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
-  entities: [join(import.meta.dirname, '..', 'database', 'entities', '*.entity.js')],
-  migrations: [join(import.meta.dirname, '..', 'database', 'migrations', '*.js')],
+  entities: [
+    join(
+      import.meta.dirname,
+      '..',
+      'modules',
+      '*',
+      'infrastructure',
+      'persistence',
+      'entities',
+      '*.orm-entity.js',
+    ),
+  ],
+  migrations: [
+    join(
+      import.meta.dirname,
+      '..',
+      'modules',
+      '*',
+      'infrastructure',
+      'persistence',
+      'migrations',
+      '*.js',
+    ),
+  ],
   migrationsTableName: 'migrations',
 });
 

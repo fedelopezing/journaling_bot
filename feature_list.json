@@ -1,10 +1,11 @@
 {
   "project": "metas-2027-bot",
   "version": "1.0.0",
-  "activeFeature": "F04",
+  "activeFeature": "F05",
   "rules": {
     "singleActiveFeature": true,
     "requireEvidenceToComplete": true,
+    "architecture": "pragmatic-hexagonal",
     "timezone": "America/Asuncion",
     "testRunner": "vitest"
   },
@@ -82,7 +83,7 @@
       "phase": "Fase 2 — Dominio y Tests Unitarios",
       "name": "Servicios de dominio (State, Habits, Notes, Dashboard) y tests",
       "description": "Implementar lógica de negocio de estado, toggle de hábitos, append de notas y cálculo/render HTML del dashboard semanal.",
-      "status": "pending",
+      "status": "done",
       "dependencies": ["F02", "F03"],
       "skills": ["software-architecture", "nestjs-best-practices", "nestjs", "nestjs-data", "vitest", "nestjs-testing"],
       "files": [
@@ -102,27 +103,64 @@
         "Tests con Vitest (vi.fn()) cubren % con tope, semana vacía, semana completa, conteo > meta y append de notas."
       ],
       "verification": ["npm run lint", "npm run build", "npm test"],
-      "evidence": null
+      "evidence": "Implementado en estructura inicial src/journaling/ antes de adoptar Arquitectura Hexagonal Pragmática; refactor planificado en R01."
+    },
+    {
+      "id": "R01",
+      "phase": "Fase 2.5 — Refactor Arquitectónico",
+      "name": "Migrar F01–F04 a Arquitectura Hexagonal Pragmática",
+      "description": "Reorganizar src/common, src/database y src/journaling a la estructura hexagonal definida en AGENTS.md (shared/errors, shared/time, modules/journaling/{domain,application,infrastructure}).",
+      "status": "done",
+      "dependencies": ["F04"],
+      "skills": ["software-architecture", "nestjs-best-practices", "nestjs-data", "typescript-best-practices", "vitest"],
+      "files": [
+        "src/config/typeorm.config.ts",
+        "src/shared/errors/domain.error.ts",
+        "src/shared/time/asuncion-clock.ts",
+        "src/shared/time/asuncion-clock.spec.ts",
+        "src/modules/journaling/journaling.module.ts",
+        "src/modules/journaling/domain/models/*.model.ts",
+        "src/modules/journaling/domain/ports/*.repository.port.ts",
+        "src/modules/journaling/domain/errors/*.error.ts",
+        "src/modules/journaling/domain/services/weekly-dashboard.calculator.ts",
+        "src/modules/journaling/application/use-cases/*.use-case.ts",
+        "src/modules/journaling/infrastructure/persistence/entities/*.orm-entity.ts",
+        "src/modules/journaling/infrastructure/persistence/repositories/typeorm-*.repository.ts",
+        "src/modules/journaling/infrastructure/persistence/migrations/1700000000000-InitSchema.ts",
+        "src/modules/journaling/infrastructure/persistence/seeds/seed-habits.ts"
+      ],
+      "acceptance_criteria": [
+        "Eliminados src/common/date.utils.ts, src/database/ y src/journaling/ planos tras migrar todo a src/shared/ y src/modules/journaling/.",
+        "domain/ y application/use-cases/ tienen cero imports de TypeORM o grammy.",
+        "Cada caso de uso vive en su propio archivo (*.use-case.ts) inyectando ports por tokens DI de NestJS.",
+        "Errores tipados en src/shared/errors/domain.error.ts y src/modules/journaling/domain/errors/*.error.ts.",
+        "typeorm.config.ts actualizado a las nuevas rutas ESM de entities y migrations; lint, build y todos los tests Vitest pasan en verde."
+      ],
+      "verification": ["npm run lint", "npm run build", "npm test"],
+      "evidence": "npm run lint; npm run build; npm test -> PASS (oxlint: 0 warnings and 0 errors on 48 files; nest build: exit 0; vitest run: 8 test files passed, 31 tests passed; zero TypeORM/grammy imports in domain/ or application/)"
     },
     {
       "id": "F05",
       "phase": "Fase 3 — Integración Telegram",
-      "name": "TelegramModule con grammy, Long Polling, middleware y teclados",
-      "description": "Encapsular grammy en TelegramModule con ciclo de vida NestJS, filtro estricto por TELEGRAM_CHAT_ID y callback_data compacto.",
+      "name": "TelegramModule con grammy, Long Polling, middleware, teclados y formatter",
+      "description": "Encapsular grammy en modules/telegram/infrastructure con ciclo de vida NestJS, filtro estricto TELEGRAM_CHAT_ID, keyboards <= 64 bytes y formatter HTML.",
       "status": "pending",
-      "dependencies": ["F04"],
+      "dependencies": ["R01"],
       "skills": ["software-architecture", "nestjs-best-practices", "nestjs", "telegram-bot-grammy", "typescript-best-practices"],
       "files": [
-        "src/telegram/telegram.module.ts",
-        "src/telegram/telegram.service.ts",
-        "src/telegram/telegram.keyboards.ts",
-        "src/telegram/telegram.keyboards.spec.ts"
+        "src/modules/telegram/telegram.module.ts",
+        "src/modules/telegram/domain/errors/invalid-callback-data.error.ts",
+        "src/modules/telegram/infrastructure/telegram-bot.service.ts",
+        "src/modules/telegram/infrastructure/middlewares/chat-auth.middleware.ts",
+        "src/modules/telegram/infrastructure/keyboards/checkin.keyboard.ts",
+        "src/modules/telegram/infrastructure/keyboards/checkin.keyboard.spec.ts",
+        "src/modules/telegram/infrastructure/formatters/dashboard-html.formatter.ts"
       ],
       "acceptance_criteria": [
-        "TelegramService gestiona ciclo de vida de grammy (onModuleInit / onModuleDestroy) con Long Polling.",
-        "Primer middleware valida String(ctx.chat?.id) === TELEGRAM_CHAT_ID y descarta silenciosamente otros chats.",
-        "telegram.keyboards.ts genera callback_data compactos <= 64 bytes: t:YYYY-MM-DD:<slug> y n:YYYY-MM-DD.",
-        "Helper para editar mensajes fijados ignora el error benigno 'message is not modified' de Telegram."
+        "TelegramBotService gestiona ciclo de vida de grammy (onModuleInit / onModuleDestroy) con Long Polling.",
+        "chat-auth.middleware.ts valida String(ctx.chat?.id) === TELEGRAM_CHAT_ID y descarta silenciosamente otros chats.",
+        "checkin.keyboard.ts genera callback_data compactos <= 64 bytes: t:YYYY-MM-DD:<slug> y n:YYYY-MM-DD.",
+        "dashboard-html.formatter.ts renderiza el bloque <pre> HTML alineado y el helper de edición ignora 'message is not modified'."
       ],
       "verification": ["npm run lint", "npm run build", "npm test"],
       "evidence": null
@@ -130,22 +168,21 @@
     {
       "id": "F06",
       "phase": "Fase 3 — Integración Telegram",
-      "name": "Handlers de comandos, callbacks y notas (ForceReply + texto libre)",
-      "description": "Conectar /start, /meta, /hoy, /ayer, /resumen, callbacks de toggle/nota con fecha embebida y captura de notas libres.",
+      "name": "Handlers delgados de comandos, callbacks y notas (ForceReply + texto libre)",
+      "description": "Conectar handlers delgados en modules/telegram/infrastructure/handlers que deleguen toda la lógica a los use-cases de journaling.",
       "status": "pending",
       "dependencies": ["F05"],
       "skills": ["nestjs-best-practices", "telegram-bot-grammy", "vitest"],
       "files": [
-        "src/telegram/handlers/commands.handler.ts",
-        "src/telegram/handlers/callbacks.handler.ts",
-        "src/telegram/handlers/messages.handler.ts",
-        "src/telegram/handlers/callbacks.handler.spec.ts"
+        "src/modules/telegram/infrastructure/handlers/commands.handler.ts",
+        "src/modules/telegram/infrastructure/handlers/callbacks.handler.ts",
+        "src/modules/telegram/infrastructure/handlers/messages.handler.ts",
+        "src/modules/telegram/infrastructure/handlers/callbacks.handler.spec.ts"
       ],
       "acceptance_criteria": [
+        "Handlers no contienen queries de DB ni cálculos de dominio: solo parsean input de Telegram y delegan a use-cases.",
         "/start es idempotente: crea y fija 2 mensajes separados (Objetivos del Mes y Dashboard Semanal) o los actualiza si ya existen.",
-        "/meta [texto] edita Mensaje Fijado 1 (soporta multilínea).",
-        "/hoy y /ayer envían el menú inline de la fecha correspondiente con estado actual.",
-        "/resumen muestra estado actual de la semana y las últimas 5 notas.",
+        "/meta [texto] edita Mensaje Fijado 1 (soporta multilínea); /hoy, /ayer y /resumen funcionan según PRD.",
         "Tap en t:<date>:<slug> hace toggle, responde answerCallbackQuery, edita botones y actualiza Mensaje Fijado 2 si <date> es de la semana actual.",
         "Tap en n:<date> envía ForceReply con fecha; texto libre sin comando se guarda en la fecha actual con append (\\n)."
       ],
@@ -156,14 +193,14 @@
       "id": "F07",
       "phase": "Fase 4 — Crons y Despliegue",
       "name": "Scheduler diario 21:30 y cierre semanal lunes 08:00 (America/Asuncion)",
-      "description": "Implementar los dos cron jobs de @nestjs/schedule con timeZone explícito America/Asuncion y sus tests.",
+      "description": "Implementar adaptador driving de crons en modules/scheduler/infrastructure con timeZone explícito America/Asuncion.",
       "status": "pending",
       "dependencies": ["F06"],
       "skills": ["nestjs-best-practices", "nestjs", "vitest"],
       "files": [
-        "src/scheduler/scheduler.module.ts",
-        "src/scheduler/journaling.cron.ts",
-        "src/scheduler/journaling.cron.spec.ts"
+        "src/modules/scheduler/scheduler.module.ts",
+        "src/modules/scheduler/infrastructure/journaling.cron.ts",
+        "src/modules/scheduler/infrastructure/journaling.cron.spec.ts"
       ],
       "acceptance_criteria": [
         "Cron diario '30 21 * * *' con timeZone 'America/Asuncion' envía check-in del día actual.",
@@ -175,19 +212,22 @@
     {
       "id": "F08",
       "phase": "Fase 4 — Crons y Despliegue",
-      "name": "Configuración PM2, /health mínimo y verificación final",
-      "description": "Preparar despliegue en Linode VPS con PM2 en instancia única (fork) y validar suite completa.",
+      "name": "Configuración PM2, módulo /health mínimo y verificación final",
+      "description": "Preparar despliegue en Linode VPS con PM2 en instancia única (fork), endpoint /health opcional y validar suite completa.",
       "status": "pending",
       "dependencies": ["F07"],
       "skills": ["nestjs-production", "nestjs-testing"],
       "files": [
         "ecosystem.config.js",
+        "src/modules/health/health.module.ts",
+        "src/modules/health/infrastructure/http/health.controller.ts",
         "src/app.module.ts",
         "test/app.e2e-spec.ts"
       ],
       "acceptance_criteria": [
         "ecosystem.config.js define name 'metas-2027-bot', script 'dist/main.js', instances: 1, exec_mode: 'fork', autorestart: true, max_memory_restart: '300M' y TZ: 'America/Asuncion'.",
-        "Validación de build, lint, tests unitarios y checklist manual documentado para migración + seed + pm2 start + prueba en Telegram."
+        "Si se documenta /health con Swagger en el futuro, sus decoradores van en health.swagger.ts aparte.",
+        "Validación de build, lint, tests unitarios y e2e pasan sin errores."
       ],
       "verification": ["npm run lint", "npm run build", "npm test", "npm run test:e2e"],
       "evidence": null

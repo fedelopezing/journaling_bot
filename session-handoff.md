@@ -1,32 +1,30 @@
 # Session Handoff — Metas 2027 Bot
 
 **Last Updated:** 2026-12-31  
-**Active Feature:** `F04` (`feature_list.json`)
+**Active Feature:** `F05` (`feature_list.json`)
 
 ## Current Objective
 
-Implementar **`F04` — Servicios de dominio (State, Habits, Notes, Dashboard) y tests**:
+Implementar **`F05` — `TelegramModule` con `grammy`, Long Polling, middleware y teclados** bajo la estructura hexagonal de `AGENTS.md`:
 
-1. Crear `src/journaling/journaling.module.ts`.
-2. Crear `state.service.ts` (`pinned_goals_msg_id`, `pinned_week_msg_id`, `current_week`, `goals_text`).
-3. Crear `habits.service.ts` (listar hábitos activos y toggle idempotente en `daily_logs` por `(log_date, habit_id)`).
-4. Crear `notes.service.ts` (upsert con append `\n` en `daily_notes`, últimas N notas y notas por rango).
-5. Crear `dashboard.service.ts` (grilla L–D `🟩`/`⬜`, tope por `weekly_target` en `%` manteniendo conteo real ej. `6/5`, render HTML `<pre>` alineado).
-6. Crear `dashboard.service.spec.ts` y `notes.service.spec.ts` con Vitest (`vi.fn()`).
+1. Crear `src/modules/telegram/telegram.module.ts`.
+2. Crear `src/modules/telegram/infrastructure/telegram-bot.service.ts` (`onModuleInit` / `onModuleDestroy`, Long Polling, helper para editar mensajes fijados ignorando `'message is not modified'`).
+3. Crear `src/modules/telegram/infrastructure/middlewares/chat-auth.middleware.ts` (`String(ctx.chat?.id) === TELEGRAM_CHAT_ID`, descarta silenciosamente otros chats).
+4. Crear `src/modules/telegram/infrastructure/keyboards/checkin.keyboard.ts` (`t:YYYY-MM-DD:<slug>` y `n:YYYY-MM-DD`, <= 64 bytes) y `checkin.keyboard.spec.ts`.
+5. Crear `src/modules/telegram/infrastructure/formatters/dashboard-html.formatter.ts` (mover formateo HTML `<pre>` desde `weekly-dashboard.calculator.ts` si corresponde).
 
 ## Files
 
-- `docs/PRDs/prd---metas-2027-bot-telegram.md`
-- `docs/PRDs/plan-tecnico.md`
-- `docs/pipeline-desarrollo.md`
+- `AGENTS.md`
 - `feature_list.json`
 - `progress.md`
-- `src/database/entities/`
-- `src/common/date.utils.ts`
+- `src/config/` (`env.validation.ts`, `typeorm.config.ts`)
+- `src/shared/` (`errors/domain.error.ts`, `time/asuncion-clock.ts`)
+- `src/modules/journaling/` (`domain/`, `application/use-cases/`, `infrastructure/persistence/`, `journaling.module.ts`)
 
 ## Blockers
 
-- Ninguno para implementar y testear `F04` con Vitest. (Pendiente `.env` con PostgreSQL 14.19 para correr migración y seed de `F02`.)
+- Ninguno para implementar y testear `F05`. (Pendiente `.env` con `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y PostgreSQL 14.19 para probar contra servicios reales y correr migración + seed: `npx typeorm migration:run -d dist/config/typeorm.config.js` y `node dist/modules/journaling/infrastructure/persistence/seeds/seed-habits.js`.)
 
 ## Recommended Next Step
 

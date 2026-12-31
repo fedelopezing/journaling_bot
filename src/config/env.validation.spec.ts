@@ -50,7 +50,9 @@ describe('validateEnv', () => {
         DATABASE_PORT: '70000',
         PORT: 'abc',
       }),
-    ).toThrowError(/PORT must be an integer between 1 and 65535[\s\S]*DATABASE_PORT must be an integer between 1 and 65535/);
+    ).toThrowError(
+      /PORT must be an integer between 1 and 65535[\s\S]*DATABASE_PORT must be an integer between 1 and 65535/,
+    );
   });
 
   it('rejects invalid NODE_ENV', () => {

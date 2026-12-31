@@ -1,7 +1,8 @@
 import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import type { HabitModel } from '../../../domain/models/habit.model.js';
 
 @Entity('habits')
-export class Habit {
+export class HabitOrmEntity implements HabitModel {
   @PrimaryGeneratedColumn({ type: 'int' })
   id!: number;
 

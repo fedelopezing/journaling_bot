@@ -1,7 +1,8 @@
 import { Column, Entity, PrimaryColumn, UpdateDateColumn } from 'typeorm';
+import type { BotStateModel } from '../../../domain/models/bot-state.model.js';
 
 @Entity('bot_state')
-export class BotState {
+export class BotStateOrmEntity implements BotStateModel {
   @PrimaryColumn({ type: 'text' })
   key!: string;
 

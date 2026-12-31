@@ -6,9 +6,9 @@ import {
   todayStr,
   weekBounds,
   yesterdayStr,
-} from './date.utils.js';
+} from './asuncion-clock.js';
 
-describe('date.utils (America/Asuncion)', () => {
+describe('asuncion-clock (America/Asuncion)', () => {
   it('uses America/Asuncion as the application timezone', () => {
     expect(APP_TIMEZONE).toBe('America/Asuncion');
   });
@@ -89,14 +89,24 @@ describe('date.utils (America/Asuncion)', () => {
   describe('formatDayMonth & isDateInRange', () => {
     it('formats dates as DD/MM in America/Asuncion', () => {
       expect(formatDayMonth('2027-01-05')).toBe('05/01');
-      expect(formatDayMonth(new Date('2027-01-05T02:59:00.000Z'))).toBe('04/01');
+      expect(formatDayMonth(new Date('2027-01-05T02:59:00.000Z'))).toBe(
+        '04/01',
+      );
     });
 
     it('checks inclusive date ranges', () => {
-      expect(isDateInRange('2027-01-04', '2027-01-04', '2027-01-10')).toBe(true);
-      expect(isDateInRange('2027-01-10', '2027-01-04', '2027-01-10')).toBe(true);
-      expect(isDateInRange('2027-01-03', '2027-01-04', '2027-01-10')).toBe(false);
-      expect(isDateInRange('2027-01-11', '2027-01-04', '2027-01-10')).toBe(false);
+      expect(isDateInRange('2027-01-04', '2027-01-04', '2027-01-10')).toBe(
+        true,
+      );
+      expect(isDateInRange('2027-01-10', '2027-01-04', '2027-01-10')).toBe(
+        true,
+      );
+      expect(isDateInRange('2027-01-03', '2027-01-04', '2027-01-10')).toBe(
+        false,
+      );
+      expect(isDateInRange('2027-01-11', '2027-01-04', '2027-01-10')).toBe(
+        false,
+      );
     });
 
     it('throws a clear error for invalid dates', () => {

@@ -16,6 +16,59 @@ Before writing code in any session:
 - **Long Polling / PM2:** Single instance only (`instances: 1`, `exec_mode: 'fork'`) to prevent Telegram `409 Conflict`.
 - **Callback data:** Keep inline button `callback_data` <= 64 bytes (`t:YYYY-MM-DD:<slug>` and `n:YYYY-MM-DD`).
 
+### Architecture & Clean Code Rules (Mandatory)
+Follow `.agents/skills/software-architecture/SKILL.md` with **Pragmatic Hexagonal Architecture (Ports & Adapters)** per bounded context:
+- **Dependency direction:** `infrastructure/` -> `application/` -> `domain/`. Never import TypeORM, `grammy`, or HTTP/NestJS transport concerns inside `domain/` or `application/use-cases/`.
+- **Domain vs ORM:** Define pure TypeScript interfaces/types in `domain/models/*.model.ts` and TypeORM entities in `infrastructure/persistence/entities/*.orm-entity.ts`. Do not add formal mapper classes when the ORM entity matches the domain model 1:1.
+- **Ports & DI:** Declare repository/gateway contracts in `domain/ports/*.port.ts` (with DI Symbol/string tokens) and bind TypeORM implementations in `infrastructure/persistence/repositories/` via NestJS module providers.
+- **One use case per file:** Put each business action in its own file under `application/use-cases/*.use-case.ts`. Controllers, Telegram handlers, and crons are thin driving adapters — **zero database queries or business rules** inside them.
+- **Errors in dedicated files:** Base error in `src/shared/errors/domain.error.ts`; context-specific typed errors in `domain/errors/*.error.ts`. Map them to Telegram/HTTP responses at the `infrastructure/` boundary.
+- **No generic `utils.ts` or `helpers.ts`:** Group shared utilities by responsibility in domain-named folders/files (e.g. `src/shared/time/asuncion-clock.ts`). Prefer libraries over custom reinvented utilities.
+- **Swagger in separate files (HTTP endpoints):** Whenever an HTTP endpoint is added or documented with `@nestjs/swagger` (do not install `@nestjs/swagger` until an endpoint needs it), keep all OpenAPI/Swagger decorators in a dedicated `*.swagger.ts` file (e.g. `health.swagger.ts`) — never clutter controllers with inline `@Api*` blocks.
+- **Clean code style:** Prefer early returns over deep nesting, single responsibility per file/class, and colocated Vitest unit tests (`*.spec.ts`).
+
+### Canonical Folder Structure
+```text
+src/
+├── main.ts
+├── app.module.ts
+├── config/                                      # env.validation.ts, typeorm.config.ts
+├── shared/
+│   ├── errors/                                  # domain.error.ts
+│   └── time/                                    # asuncion-clock.ts (+ .spec.ts)
+└── modules/
+    ├── journaling/                              # Core bounded context
+    │   ├── journaling.module.ts
+    │   ├── domain/
+    │   │   ├── models/                          # *.model.ts (pure TS types)
+    │   │   ├── ports/                           # *.port.ts (repository contracts + DI tokens)
+    │   │   ├── services/                        # pure domain calculators (e.g. weekly-dashboard.calculator.ts)
+    │   │   └── errors/                          # *.error.ts
+    │   ├── application/
+    │   │   └── use-cases/                       # 1 use case per file (*.use-case.ts)
+    │   └── infrastructure/
+    │       └── persistence/
+    │           ├── entities/                    # *.orm-entity.ts (TypeORM)
+    │           ├── repositories/                # typeorm-*.repository.ts
+    │           ├── migrations/
+    │           └── seeds/
+    ├── telegram/                                # Telegram driving/driven adapter (grammy)
+    │   ├── telegram.module.ts
+    │   ├── domain/errors/                       # *.error.ts
+    │   └── infrastructure/
+    │       ├── telegram-bot.service.ts
+    │       ├── middlewares/                     # chat-auth.middleware.ts
+    │       ├── keyboards/                       # checkin.keyboard.ts
+    │       ├── formatters/                      # dashboard-html.formatter.ts
+    │       └── handlers/                        # commands.handler.ts, callbacks.handler.ts, messages.handler.ts
+    ├── scheduler/                               # Cron driving adapter (@nestjs/schedule)
+    │   ├── scheduler.module.ts
+    │   └── infrastructure/journaling.cron.ts
+    └── health/                                  # Optional minimal HTTP health endpoint
+        ├── health.module.ts
+        └── infrastructure/http/                 # health.controller.ts, health.swagger.ts (if Swagger enabled)
+```
+
 ### Verification Commands
 - Git Bash / Linux / VPS: `./init.sh` (or `./init.sh --with-e2e`)
 - Windows PowerShell: `npm run lint; npm run build; npm test` (add `; npm run test:e2e` for `F08` or route changes)

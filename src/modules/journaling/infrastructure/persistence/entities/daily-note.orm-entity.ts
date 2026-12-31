@@ -1,7 +1,8 @@
 import { Column, CreateDateColumn, Entity, PrimaryColumn } from 'typeorm';
+import type { DailyNoteModel } from '../../../domain/models/daily-note.model.js';
 
 @Entity('daily_notes')
-export class DailyNote {
+export class DailyNoteOrmEntity implements DailyNoteModel {
   @PrimaryColumn({ name: 'log_date', type: 'date' })
   logDate!: string;
 

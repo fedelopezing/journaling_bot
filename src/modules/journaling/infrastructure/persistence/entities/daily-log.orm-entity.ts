@@ -8,11 +8,12 @@ import {
   type Relation,
   Unique,
 } from 'typeorm';
-import { Habit } from './habit.entity.js';
+import type { DailyLogModel } from '../../../domain/models/daily-log.model.js';
+import { HabitOrmEntity } from './habit.orm-entity.js';
 
 @Entity('daily_logs')
 @Unique('uq_daily_logs_date_habit', ['logDate', 'habitId'])
-export class DailyLog {
+export class DailyLogOrmEntity implements DailyLogModel {
   @PrimaryGeneratedColumn({ type: 'int' })
   id!: number;
 
@@ -23,9 +24,9 @@ export class DailyLog {
   @Column({ name: 'habit_id', type: 'int' })
   habitId!: number;
 
-  @ManyToOne(() => Habit, { onDelete: 'CASCADE' })
+  @ManyToOne(() => HabitOrmEntity, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'habit_id' })
-  habit?: Relation<Habit>;
+  habit?: Relation<HabitOrmEntity>;
 
   @Column({ type: 'boolean', default: true })
   completed!: boolean;
