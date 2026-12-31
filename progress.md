@@ -6,9 +6,9 @@
 
 - Especificación cerrada (`docs/PRDs/prd---metas-2027-bot-telegram.md` v1.1 y `docs/PRDs/plan-tecnico.md`).
 - Skills del stack y roles instaladas en `.agents/skills/` (14 en total).
-- Completadas `F01`, `F02`, `F03`, `F04`, `R01`, `F05`, `F06`.
+- Completadas `F01`, `F02`, `F03`, `F04`, `R01`, `F05`, `F06`, `F07`, `F08` (**MVP v1.0.0 completo**).
 - `AGENTS.md`, `feature_list.json`, `docs/pipeline-desarrollo.md` y `session-handoff.md` actualizados a **Arquitectura Hexagonal Pragmática**.
-- Feature activa: `F07` (`pending`).
+- Feature activa: ninguna (`null`).
 
 ## 2026-12-31 — Inicialización de Skills y Harness
 
@@ -106,3 +106,30 @@
 
 ### Next Step
 - Iniciar **`F07`**: implementar `SchedulerModule` y `JournalingCron` en `src/modules/scheduler/` (`30 21 * * *` diario y `0 8 * * 1` lunes en `America/Asuncion`).
+
+## 2026-12-31 — F07: Scheduler diario 21:30 y cierre semanal lunes 08:00
+
+### What Changed
+- Creado `src/modules/scheduler/infrastructure/journaling.cron.ts` con `@Cron('30 21 * * *', { timeZone: 'America/Asuncion' })` (check-in diario) y `@Cron('0 8 * * 1', { timeZone: 'America/Asuncion' })` (cierre de semana anterior con `%`, badge de meta `>= 85%`, notas de la semana, incremento de `current_week` con reinicio y aviso en semana 12, y actualización limpia del Mensaje Fijado 2).
+- Creado `src/modules/scheduler/scheduler.module.ts` importando `JournalingModule` y `TelegramModule`.
+- Creado `src/modules/scheduler/infrastructure/journaling.cron.spec.ts` (3 tests con Vitest).
+
+### Verification Evidence
+- `npm run lint; npm run build; npm test` → **PASS** (`oxlint --type-aware`: 0 warnings, 0 errors en 63 archivos; `nest build`: exit 0; `vitest run`: 12 test files passed, 46 tests passed).
+
+### Next Step
+- Iniciar **`F08`**: crear `ecosystem.config.js` (PM2 fork, `instances: 1`), módulo `/health` mínimo, conectar `JournalingModule`, `TelegramModule`, `SchedulerModule` y `HealthModule` en `src/app.module.ts`, actualizar `test/app.e2e-spec.ts` y correr `npm run lint; npm run build; npm test; npm run test:e2e`.
+
+## 2026-12-31 — F08: Configuración PM2, /health mínimo y verificación final
+
+### What Changed
+- Creado `ecosystem.config.js` (ESM) con `name: 'metas-2027-bot'`, `script: 'dist/main.js'`, `instances: 1`, `exec_mode: 'fork'`, `autorestart: true`, `max_memory_restart: '300M'` y `env: { NODE_ENV: 'production', TZ: 'America/Asuncion' }`.
+- Creados `src/modules/health/health.module.ts` y `src/modules/health/infrastructure/http/health.controller.ts` (`GET /health` liveness sin DB).
+- Conectados `HealthModule`, `JournalingModule`, `TelegramModule` y `SchedulerModule` en `src/app.module.ts`, y habilitado `app.enableShutdownHooks()` en `src/main.ts`.
+- Actualizado `test/app.e2e-spec.ts` para verificar `GET /health` con `HealthModule`.
+
+### Verification Evidence
+- `npm run lint; npm run typecheck; npm run build; npm test; npm run test:e2e` → **PASS** (`oxlint --type-aware`: 0 warnings, 0 errors en 65 archivos; `tsc --noEmit`: exit 0; `nest build`: exit 0; `vitest run`: 12 test files / 46 tests passed; `test:e2e`: 1 test file / 1 test passed).
+
+### Next Step
+- Despliegue manual en Linode VPS (completar `.env`, correr migración + seed, `pm2 start ecosystem.config.js`, `pm2 save` y smoke test en Telegram).

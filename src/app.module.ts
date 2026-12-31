@@ -7,6 +7,10 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { type EnvConfig, validateEnv } from './config/env.validation.js';
 import { buildTypeOrmOptions } from './config/typeorm.config.js';
+import { HealthModule } from './modules/health/health.module.js';
+import { JournalingModule } from './modules/journaling/journaling.module.js';
+import { SchedulerModule } from './modules/scheduler/scheduler.module.js';
+import { TelegramModule } from './modules/telegram/telegram.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -39,6 +43,10 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       }),
     }),
     ScheduleModule.forRoot(),
+    HealthModule,
+    JournalingModule,
+    TelegramModule,
+    SchedulerModule,
   ],
   controllers: [AppController],
   providers: [AppService],
