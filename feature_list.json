@@ -1,7 +1,7 @@
 {
   "project": "metas-2027-bot",
   "version": "1.0.0",
-  "activeFeature": "F02",
+  "activeFeature": "F04",
   "rules": {
     "singleActiveFeature": true,
     "requireEvidenceToComplete": true,
@@ -39,7 +39,7 @@
       "phase": "Fase 1 — Bootstrap y DB",
       "name": "Entidades TypeORM, migración inicial y seed idempotente",
       "description": "Crear las 4 entidades del MVP, migración inicial de PostgreSQL 14.19 y seed idempotente de hábitos del Ciclo 1.",
-      "status": "pending",
+      "status": "done",
       "dependencies": ["F01"],
       "skills": ["database-migrations", "postgresql-table-design", "typeorm", "nestjs-data"],
       "files": [
@@ -56,14 +56,14 @@
         "seed-habits.ts inserta trabajo ('Trabajo'), entreno ('Entreno') e ingles ('Inglés') con weekly_target = 5 de forma idempotente."
       ],
       "verification": ["npm run lint", "npm run build", "npm test"],
-      "evidence": null
+      "evidence": "npm run lint; npm run build; npm test -> PASS (oxlint: 0 warnings and 0 errors on 15 files; nest build: exit 0; vitest run: 2 test files passed, 6 tests passed). Nota: migración/seed no ejecutados contra PostgreSQL real aún por falta de .env local."
     },
     {
       "id": "F03",
       "phase": "Fase 2 — Dominio y Tests Unitarios",
       "name": "Helpers de fechas y zona horaria America/Asuncion",
       "description": "Implementar utilidades de fecha/semana en America/Asuncion y cubrir bordes de medianoche con Vitest.",
-      "status": "pending",
+      "status": "done",
       "dependencies": ["F01"],
       "skills": ["typescript-best-practices", "vitest"],
       "files": [
@@ -75,7 +75,7 @@
         "Tests unitarios con Vitest cubren bordes de medianoche (23:59 vs 00:01 local y UTC), transición domingo→lunes y formato DD/MM."
       ],
       "verification": ["npm run lint", "npm test"],
-      "evidence": null
+      "evidence": "npm run lint; npm test -> PASS (oxlint: 0 warnings and 0 errors on 17 files; vitest run: 3 test files passed, 17 tests passed including 11 tests in src/common/date.utils.spec.ts)"
     },
     {
       "id": "F04",

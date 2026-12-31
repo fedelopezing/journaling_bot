@@ -1,19 +1,18 @@
 # Session Handoff — Metas 2027 Bot
 
 **Last Updated:** 2026-12-31  
-**Active Feature:** `F02` (`feature_list.json`)
+**Active Feature:** `F04` (`feature_list.json`)
 
 ## Current Objective
 
-Implementar **`F02` — Entidades TypeORM, migración inicial y seed idempotente**:
+Implementar **`F04` — Servicios de dominio (State, Habits, Notes, Dashboard) y tests**:
 
-1. Crear las 4 entidades en `src/database/entities/`:
-   - `bot-state.entity.ts` (`bot_state`)
-   - `habit.entity.ts` (`habits`)
-   - `daily-log.entity.ts` (`daily_logs`, `UNIQUE (log_date, habit_id)` y FK a `habits`)
-   - `daily-note.entity.ts` (`daily_notes`)
-2. Crear la migración inicial `src/database/migrations/1700000000000-InitSchema.ts` para PostgreSQL 14.19.
-3. Crear el seed idempotente `src/database/seeds/seed-habits.ts` (`trabajo`, `entreno`, `ingles` con `weekly_target = 5`).
+1. Crear `src/journaling/journaling.module.ts`.
+2. Crear `state.service.ts` (`pinned_goals_msg_id`, `pinned_week_msg_id`, `current_week`, `goals_text`).
+3. Crear `habits.service.ts` (listar hábitos activos y toggle idempotente en `daily_logs` por `(log_date, habit_id)`).
+4. Crear `notes.service.ts` (upsert con append `\n` en `daily_notes`, últimas N notas y notas por rango).
+5. Crear `dashboard.service.ts` (grilla L–D `🟩`/`⬜`, tope por `weekly_target` en `%` manteniendo conteo real ej. `6/5`, render HTML `<pre>` alineado).
+6. Crear `dashboard.service.spec.ts` y `notes.service.spec.ts` con Vitest (`vi.fn()`).
 
 ## Files
 
@@ -22,13 +21,12 @@ Implementar **`F02` — Entidades TypeORM, migración inicial y seed idempotente
 - `docs/pipeline-desarrollo.md`
 - `feature_list.json`
 - `progress.md`
-- `src/config/env.validation.ts`
-- `src/config/typeorm.config.ts`
-- `src/app.module.ts`
+- `src/database/entities/`
+- `src/common/date.utils.ts`
 
 ## Blockers
 
-- Ninguno para escribir entidades, migración y seed en local. Para ejecutar la migración y el seed contra PostgreSQL 14.19 real se necesitan las credenciales en `.env` (copiar desde `.env.example`).
+- Ninguno para implementar y testear `F04` con Vitest. (Pendiente `.env` con PostgreSQL 14.19 para correr migración y seed de `F02`.)
 
 ## Recommended Next Step
 
