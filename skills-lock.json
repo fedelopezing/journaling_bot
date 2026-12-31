@@ -1,0 +1,61 @@
+{
+  "skills": {
+    "database-migrations": {
+      "commit": "e9d7b7fea1f123b175ae11730b3ddb9af27930d9",
+      "computedHash": "95d4c7d8ed09eb1b2fd73a72703123f56f6b837f0f759f3b67be94aec883c444",
+      "skillPath": "skills/database-migrations/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "nestjs-best-practices": {
+      "commit": "3986e0cede33958e000f959031cbee0cd83c2941",
+      "computedHash": "15dfabf74412bab8e6232cbe111b56048aac496d2f151a08995f305475d82fad",
+      "skillPath": "skills/nestjs-best-practices/SKILL.md",
+      "source": "Kadajett/agent-nestjs-skills",
+      "sourceType": "github"
+    },
+    "postgresql-table-design": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "c2d9f4b5037b4320be0cc2489eeb287d3147477ae1f48b33f5f897e2c562ed06",
+      "skillPath": "plugins/database-design/skills/postgresql-table-design/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "software-architecture": {
+      "commit": "d3432cb0db38a3697f0ea0fbe8d494ee010ca25e",
+      "computedHash": "40be1419eb2f838380080eeb3b9f87b4fea347f784e0e8e3eeb974bf43c17daa",
+      "skillPath": "skills/software-architecture/SKILL.md",
+      "source": "sickn33/agentic-awesome-skills",
+      "sourceType": "github"
+    },
+    "telegram-bot-grammy": {
+      "commit": "3720bde5cf808a53e0b6e2838bce0957b30b050d",
+      "computedHash": "fcbaf61eef4b07c3bfa25c717ddbb9fc5a73ecf5ced26c0114b0f9a01132fd46",
+      "skillPath": "SKILL.md",
+      "source": "PBnicad/telegram-bot-grammy-skill",
+      "sourceType": "github"
+    },
+    "typeorm": {
+      "commit": "7682ca77710e0971eab4e0ae5dddfa281aea0ba5",
+      "computedHash": "4c478516721fe6f4f6889f74a409dda9f39480ede215ddb941d92a8c9e5d6302",
+      "skillPath": "typeorm/SKILL.md",
+      "source": "Mindrally/skills",
+      "sourceType": "github"
+    },
+    "typescript-best-practices": {
+      "commit": "1b91d18c09a91fe1e63a8d4eb6b02adf8b028dab",
+      "computedHash": "564c9de7156671d091801311af1bff19dabdcac091d1b159a1a82b8f2f5712d6",
+      "skillPath": "skills/typescript-best-practices/SKILL.md",
+      "source": "backnotprop/pstack",
+      "sourceType": "github"
+    },
+    "vitest": {
+      "commit": "ede3e3c9619ba541bad4dd722d5d00cb492e8dff",
+      "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
+      "skillPath": "skills/vitest/SKILL.md",
+      "source": "antfu/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

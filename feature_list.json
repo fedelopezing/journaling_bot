@@ -1,0 +1,196 @@
+{
+  "project": "metas-2027-bot",
+  "version": "1.0.0",
+  "activeFeature": "F02",
+  "rules": {
+    "singleActiveFeature": true,
+    "requireEvidenceToComplete": true,
+    "timezone": "America/Asuncion",
+    "testRunner": "vitest"
+  },
+  "features": [
+    {
+      "id": "F01",
+      "phase": "Fase 1 — Bootstrap y DB",
+      "name": "Dependencias, validación de entorno y config TypeORM",
+      "description": "Instalar dependencias del stack, crear .env.example, validación de entorno y DataSource TypeORM compatible con ESM.",
+      "status": "done",
+      "dependencies": [],
+      "skills": ["software-architecture", "nestjs-best-practices", "nestjs", "nestjs-production", "typescript-best-practices"],
+      "files": [
+        "package.json",
+        ".env.example",
+        "src/config/env.validation.ts",
+        "src/config/typeorm.config.ts",
+        "src/app.module.ts"
+      ],
+      "acceptance_criteria": [
+        "Instaladas dependencias: grammy, @nestjs/typeorm, typeorm, pg, @nestjs/config, @nestjs/schedule, luxon y @types/luxon (si aplica).",
+        ".env.example documenta NODE_ENV, TZ=America/Asuncion, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID y variables DATABASE_*.",
+        "src/config/env.validation.ts valida variables obligatorias al iniciar la app y falla con mensaje claro si falta alguna.",
+        "src/config/typeorm.config.ts exporta DataSource compatible con ESM (.js) y CLI de migraciones.",
+        "AppModule integra ConfigModule, TypeOrmModule y ScheduleModule manteniendo ObserveModule."
+      ],
+      "verification": ["npm run lint", "npm run build", "npm test"],
+      "evidence": "npm run lint; npm run build; npm test -> PASS (oxlint: 0 warnings and 0 errors on 9 files; nest build: exit 0; vitest run: 2 test files passed, 6 tests passed including src/config/env.validation.spec.ts)"
+    },
+    {
+      "id": "F02",
+      "phase": "Fase 1 — Bootstrap y DB",
+      "name": "Entidades TypeORM, migración inicial y seed idempotente",
+      "description": "Crear las 4 entidades del MVP, migración inicial de PostgreSQL 14.19 y seed idempotente de hábitos del Ciclo 1.",
+      "status": "pending",
+      "dependencies": ["F01"],
+      "skills": ["database-migrations", "postgresql-table-design", "typeorm", "nestjs-data"],
+      "files": [
+        "src/database/entities/bot-state.entity.ts",
+        "src/database/entities/habit.entity.ts",
+        "src/database/entities/daily-log.entity.ts",
+        "src/database/entities/daily-note.entity.ts",
+        "src/database/migrations/1700000000000-InitSchema.ts",
+        "src/database/seeds/seed-habits.ts"
+      ],
+      "acceptance_criteria": [
+        "Las 4 entidades mapean 1:1 con el SQL del PRD: bot_state, habits, daily_logs (UNIQUE log_date, habit_id) y daily_notes.",
+        "La migración inicial crea las 4 tablas con tipos PostgreSQL adecuados (DATE, TEXT, INT, BOOLEAN, TIMESTAMP) y foreign key en daily_logs.habit_id.",
+        "seed-habits.ts inserta trabajo ('Trabajo'), entreno ('Entreno') e ingles ('Inglés') con weekly_target = 5 de forma idempotente."
+      ],
+      "verification": ["npm run lint", "npm run build", "npm test"],
+      "evidence": null
+    },
+    {
+      "id": "F03",
+      "phase": "Fase 2 — Dominio y Tests Unitarios",
+      "name": "Helpers de fechas y zona horaria America/Asuncion",
+      "description": "Implementar utilidades de fecha/semana en America/Asuncion y cubrir bordes de medianoche con Vitest.",
+      "status": "pending",
+      "dependencies": ["F01"],
+      "skills": ["typescript-best-practices", "vitest"],
+      "files": [
+        "src/common/date.utils.ts",
+        "src/common/date.utils.spec.ts"
+      ],
+      "acceptance_criteria": [
+        "todayStr(), yesterdayStr(), weekBounds(date) y dayIndexMon0(date) operan siempre en America/Asuncion.",
+        "Tests unitarios con Vitest cubren bordes de medianoche (23:59 vs 00:01 local y UTC), transición domingo→lunes y formato DD/MM."
+      ],
+      "verification": ["npm run lint", "npm test"],
+      "evidence": null
+    },
+    {
+      "id": "F04",
+      "phase": "Fase 2 — Dominio y Tests Unitarios",
+      "name": "Servicios de dominio (State, Habits, Notes, Dashboard) y tests",
+      "description": "Implementar lógica de negocio de estado, toggle de hábitos, append de notas y cálculo/render HTML del dashboard semanal.",
+      "status": "pending",
+      "dependencies": ["F02", "F03"],
+      "skills": ["software-architecture", "nestjs-best-practices", "nestjs", "nestjs-data", "vitest", "nestjs-testing"],
+      "files": [
+        "src/journaling/journaling.module.ts",
+        "src/journaling/state.service.ts",
+        "src/journaling/habits.service.ts",
+        "src/journaling/notes.service.ts",
+        "src/journaling/dashboard.service.ts",
+        "src/journaling/dashboard.service.spec.ts",
+        "src/journaling/notes.service.spec.ts"
+      ],
+      "acceptance_criteria": [
+        "StateService lee/escribe claves en bot_state (pinned_goals_msg_id, pinned_week_msg_id, current_week, goals_text).",
+        "HabitsService lista hábitos activos y hace toggle idempotente en daily_logs por (log_date, habit_id).",
+        "NotesService hace upsert con append (\\n) en daily_notes y devuelve últimas N notas o notas por rango de fechas.",
+        "DashboardService calcula grilla L–D (🟩/⬜), aplica tope por weekly_target en el % semanal (manteniendo conteo real ej. 6/5) y renderiza HTML <pre> alineado.",
+        "Tests con Vitest (vi.fn()) cubren % con tope, semana vacía, semana completa, conteo > meta y append de notas."
+      ],
+      "verification": ["npm run lint", "npm run build", "npm test"],
+      "evidence": null
+    },
+    {
+      "id": "F05",
+      "phase": "Fase 3 — Integración Telegram",
+      "name": "TelegramModule con grammy, Long Polling, middleware y teclados",
+      "description": "Encapsular grammy en TelegramModule con ciclo de vida NestJS, filtro estricto por TELEGRAM_CHAT_ID y callback_data compacto.",
+      "status": "pending",
+      "dependencies": ["F04"],
+      "skills": ["software-architecture", "nestjs-best-practices", "nestjs", "telegram-bot-grammy", "typescript-best-practices"],
+      "files": [
+        "src/telegram/telegram.module.ts",
+        "src/telegram/telegram.service.ts",
+        "src/telegram/telegram.keyboards.ts",
+        "src/telegram/telegram.keyboards.spec.ts"
+      ],
+      "acceptance_criteria": [
+        "TelegramService gestiona ciclo de vida de grammy (onModuleInit / onModuleDestroy) con Long Polling.",
+        "Primer middleware valida String(ctx.chat?.id) === TELEGRAM_CHAT_ID y descarta silenciosamente otros chats.",
+        "telegram.keyboards.ts genera callback_data compactos <= 64 bytes: t:YYYY-MM-DD:<slug> y n:YYYY-MM-DD.",
+        "Helper para editar mensajes fijados ignora el error benigno 'message is not modified' de Telegram."
+      ],
+      "verification": ["npm run lint", "npm run build", "npm test"],
+      "evidence": null
+    },
+    {
+      "id": "F06",
+      "phase": "Fase 3 — Integración Telegram",
+      "name": "Handlers de comandos, callbacks y notas (ForceReply + texto libre)",
+      "description": "Conectar /start, /meta, /hoy, /ayer, /resumen, callbacks de toggle/nota con fecha embebida y captura de notas libres.",
+      "status": "pending",
+      "dependencies": ["F05"],
+      "skills": ["nestjs-best-practices", "telegram-bot-grammy", "vitest"],
+      "files": [
+        "src/telegram/handlers/commands.handler.ts",
+        "src/telegram/handlers/callbacks.handler.ts",
+        "src/telegram/handlers/messages.handler.ts",
+        "src/telegram/handlers/callbacks.handler.spec.ts"
+      ],
+      "acceptance_criteria": [
+        "/start es idempotente: crea y fija 2 mensajes separados (Objetivos del Mes y Dashboard Semanal) o los actualiza si ya existen.",
+        "/meta [texto] edita Mensaje Fijado 1 (soporta multilínea).",
+        "/hoy y /ayer envían el menú inline de la fecha correspondiente con estado actual.",
+        "/resumen muestra estado actual de la semana y las últimas 5 notas.",
+        "Tap en t:<date>:<slug> hace toggle, responde answerCallbackQuery, edita botones y actualiza Mensaje Fijado 2 si <date> es de la semana actual.",
+        "Tap en n:<date> envía ForceReply con fecha; texto libre sin comando se guarda en la fecha actual con append (\\n)."
+      ],
+      "verification": ["npm run lint", "npm run build", "npm test"],
+      "evidence": null
+    },
+    {
+      "id": "F07",
+      "phase": "Fase 4 — Crons y Despliegue",
+      "name": "Scheduler diario 21:30 y cierre semanal lunes 08:00 (America/Asuncion)",
+      "description": "Implementar los dos cron jobs de @nestjs/schedule con timeZone explícito America/Asuncion y sus tests.",
+      "status": "pending",
+      "dependencies": ["F06"],
+      "skills": ["nestjs-best-practices", "nestjs", "vitest"],
+      "files": [
+        "src/scheduler/scheduler.module.ts",
+        "src/scheduler/journaling.cron.ts",
+        "src/scheduler/journaling.cron.spec.ts"
+      ],
+      "acceptance_criteria": [
+        "Cron diario '30 21 * * *' con timeZone 'America/Asuncion' envía check-in del día actual.",
+        "Cron lunes '0 8 * * 1' con timeZone 'America/Asuncion' publica cierre de semana anterior (% final + grilla + notas), incrementa current_week (avisando fin de ciclo en semana 12) y limpia Mensaje Fijado 2."
+      ],
+      "verification": ["npm run lint", "npm run build", "npm test"],
+      "evidence": null
+    },
+    {
+      "id": "F08",
+      "phase": "Fase 4 — Crons y Despliegue",
+      "name": "Configuración PM2, /health mínimo y verificación final",
+      "description": "Preparar despliegue en Linode VPS con PM2 en instancia única (fork) y validar suite completa.",
+      "status": "pending",
+      "dependencies": ["F07"],
+      "skills": ["nestjs-production", "nestjs-testing"],
+      "files": [
+        "ecosystem.config.js",
+        "src/app.module.ts",
+        "test/app.e2e-spec.ts"
+      ],
+      "acceptance_criteria": [
+        "ecosystem.config.js define name 'metas-2027-bot', script 'dist/main.js', instances: 1, exec_mode: 'fork', autorestart: true, max_memory_restart: '300M' y TZ: 'America/Asuncion'.",
+        "Validación de build, lint, tests unitarios y checklist manual documentado para migración + seed + pm2 start + prueba en Telegram."
+      ],
+      "verification": ["npm run lint", "npm run build", "npm test", "npm run test:e2e"],
+      "evidence": null
+    }
+  ]
+}
