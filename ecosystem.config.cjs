@@ -1,4 +1,4 @@
-export default {
+module.exports = {
   apps: [
     {
       name: 'metas-2027-bot',
