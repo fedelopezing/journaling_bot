@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir -p deploy
           cp -r dist deploy/
-          cp package.json package-lock.json ecosystem.config.js deploy/
+          cp package.json package-lock.json ecosystem.config.cjs deploy/
 
       - name: Desplegar hacia Linode vía rsync
         uses: easingthemes/ssh-deploy@v5.1.0
@@ -55,4 +55,4 @@ jobs:
             mkdir -p logs
             npm ci --omit=dev --no-audit --no-fund
             npm run typeorm:run:prod
-            pm2 reload ecosystem.config.js --update-env || pm2 start ecosystem.config.js
+            pm2 reload ecosystem.config.cjs --update-env || pm2 start ecosystem.config.cjs
